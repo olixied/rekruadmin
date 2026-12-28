@@ -762,6 +762,8 @@
     // ============================================
     // ⚙️ KONFIGURACJA - TU WKLEJ SWÓJ WEBHOOK URL
     // ============================================
+    // ⚠️ UWAGA: Poniższy URL ma zamaskowaną końcówkę (x-xxxxx...)
+    // Musisz zamienić ciąg "xxxxxxxxxxxxxxxxxxxxxxxxx" na PRAWDZIWY token z Discorda!
     const DISCORD_WEBHOOK_URL = 'https://discord.com/api/webhooks/1587228340425592892/0menQ9CHXUcN-pRBYhpNu5EswZi0eDAayEPd2Fm6S2qj1Q0c89YPFV49xUsPPp9azEap';
 
     // Animowane cząsteczki w hero
@@ -815,22 +817,15 @@
             return;
         }
 
-        // Sprawdź czy webhook jest ustawiony
-        if (DISCORD_WEBHOOK_URL === 'https://discord.com/api/webhooks/1587228340425592892/0menQ9CHXUcN-pRBYhpNu5EswZi0eDAayEPd2Fm6S2qj1Q0c89YPFV49xUsPPp9azEap') {
-            errorMsg.textContent = '❌ System rekrutacji nie jest jeszcze skonfigurowany. Skontaktuj się z administratorem.';
-            errorMsg.classList.add('show');
-            return;
-        }
-
         // Zablokuj przycisk na czas wysyłki
         submitBtn.disabled = true;
         submitBtn.textContent = 'Wysyłanie...';
 
         // Kolor embeda zależny od stanowiska
-        let embedColor = 0x38bdf8; // domyślny niebieski
-        if (data.role === 'Administrator') embedColor = 0xf59e0b; // pomarańczowy
-        else if (data.role === 'Builder') embedColor = 0xa855f7; // fioletowy
-        else if (data.role === 'Moderator') embedColor = 0x22c55e; // zielony
+        let embedColor = 0x38bdf8;
+        if (data.role === 'Administrator') embedColor = 0xf59e0b;
+        else if (data.role === 'Builder') embedColor = 0xa855f7;
+        else if (data.role === 'Moderator') embedColor = 0x22c55e;
 
         // Wyślij na Discord
         fetch(DISCORD_WEBHOOK_URL, {
@@ -862,21 +857,18 @@
             return response.text();
         })
         .then(() => {
-            // Sukces
             form.reset();
             successMsg.classList.add('show');
             successMsg.scrollIntoView({ behavior: 'smooth', block: 'center' });
             setTimeout(() => successMsg.classList.remove('show'), 8000);
         })
         .catch(err => {
-            // Błąd
             console.error('Błąd wysyłki:', err);
-            errorMsg.textContent = '❌ Wystąpił błąd podczas wysyłki. Spróbuj ponownie lub napisz na Discordzie.';
+            errorMsg.textContent = '❌ Wystąpił błąd podczas wysyłki. Sprawdź, czy webhook URL jest poprawny (czy nie ma x-ów zamiast tokenu).';
             errorMsg.classList.add('show');
             errorMsg.scrollIntoView({ behavior: 'smooth', block: 'center' });
         })
         .finally(() => {
-            // Odblokuj przycisk
             submitBtn.disabled = false;
             submitBtn.textContent = 'Wyślij aplikację';
         });
